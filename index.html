@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hilman & Aisyah | 30.01.2027</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --primary: #2c3e35;
+      --accent: #b89768;
+      --text: #1f2421;
+      --muted: #6c757d;
+      --border: #e6e0d6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    .container { width: 100%; max-width: 460px; padding: 20px 16px 40px; }
+    header { text-align: center; padding: 24px 12px 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .subtitle { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+    h1 { font-family: Georgia, serif; font-size: 26px; font-weight: 400; color: var(--primary); line-height: 1.3; }
+    .details { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .hidden { display: none !important; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--primary); }
+    input[type="text"] { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; margin-bottom: 12px; }
+    input[type="text"]:focus { border-color: var(--accent); }
+    button { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    button:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 8px; }
+    .btn-danger { background: #b9382c; color: #fff; }
+    .camera-box { position: relative; width: 100%; aspect-ratio: 3/4; background: #111; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+    video, canvas#previewCanvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .filter-badge { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 20px; }
+    .counter-pill { display: inline-block; background: #f0ebe1; color: var(--primary); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 12px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .photo-item { position: relative; aspect-ratio: 3/4; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-item button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; font-size: 12px; line-height: 1; }
+    .voice-controls { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; }
+    .timer { font-size: 24px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--primary); }
+    audio { width: 100%; margin-top: 8px; height: 40px; }
+    .gallery-item { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .gallery-item:last-child { border-bottom: none; }
+    .gallery-author { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .gallery-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .gallery-photos img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; }
+    .status-msg { font-size: 13px; color: var(--primary); text-align: center; margin-top: 10px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="subtitle">The Wedding Reception Of</div>
+      <h1>Hilman &amp; Aisyah</h1>
+      <div class="details">
+        Saturday, 30 January 2027<br />
+        Dewan LHDN Kluang, Johor
+      </div>
+    </header>
+
+    <!-- Step 1: Guest Name Entry -->
+    <section id="stepName" class="card">
+      <label for="guestName">Your Name</label>
+      <input type="text" id="guestName" placeholder="Enter your name to begin" autocomplete="name" />
+      <button class="btn-primary" id="btnStart">Continue</button>
+    </section>
+
+    <!-- Step 2: Camera & 30s Voice Note -->
+    <section id="stepCapture" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="counter-pill" id="photoCounter">Photos: 0 / 3</span>
+          <span style="font-size:12px; color:var(--muted);" id="displayGuestName"></span>
+        </div>
+
+        <div class="camera-box">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="captureCanvas" class="hidden"></canvas>
+          <span class="filter-badge">35mm Warm Film</span>
+        </div>
+
+        <button class="btn-primary" id="btnSnap">Take Photo</button>
+        <button class="btn-outline" id="btnSwitchCam">Switch Camera</button>
+
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+
+      <div class="card">
+        <label>Voice Wish (Max 30 Seconds)</label>
+        <div class="voice-controls">
+          <div class="timer" id="recTimer">00:00 / 00:30</div>
+          <button class="btn-accent" id="btnRecord">Record Voice Wish</button>
+          <button class="btn-danger hidden" id="btnStopRecord">Stop Recording</button>
+          <audio id="audioPreview" controls class="hidden"></audio>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnSubmit">Save &amp; Download ZIP</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <!-- Shared Session Gallery -->
+    <section id="gallerySection" class="card hidden">
+      <label style="margin-bottom:4px;">Captured Moments</label>
+      <div id="galleryList"></div>
+    </section>
+  </div>
+
+  <script>
+    // State
+    let guestName = "";
+    let facingMode = "environment";
+    let stream = null;
+    let photos = []; // Array of { blob, url }
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let audioBlob = null;
+    let recInterval = null;
+    let recSeconds = 0;
+
+    // Elements
+    const stepName = document.getElementById("stepName");
+    const stepCapture = document.getElementById("stepCapture");
+    const guestNameInput = document.getElementById("guestName");
+    const displayGuestName = document.getElementById("displayGuestName");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("captureCanvas");
+    const photoCounter = document.getElementById("photoCounter");
+    const photoGrid = document.getElementById("photoGrid");
+    const btnSnap = document.getElementById("btnSnap");
+    const btnSwitchCam = document.getElementById("btnSwitchCam");
+    const btnRecord = document.getElementById("btnRecord");
+    const btnStopRecord = document.getElementById("btnStopRecord");
+    const recTimer = document.getElementById("recTimer");
+    const audioPreview = document.getElementById("audioPreview");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const statusMsg = document.getElementById("statusMsg");
+    const gallerySection = document.getElementById("gallerySection");
+    const galleryList = document.getElementById("galleryList");
+
+    // Start Camera
+    async function startCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 1920 }, height: { ideal: 2560 } },
+          audio: false
+        });
+        video.srcObject = stream;
+      } catch (err) {
+        statusMsg.textContent = "Camera access unavailable. Please allow camera permissions.";
+      }
+    }
+
+    // Step 1 -> Step 2
+    document.getElementById("btnStart").addEventListener("click", () => {
+      const val = guestNameInput.value.trim();
+      if (!val) {
+        guestNameInput.focus();
+        return;
+      }
+      guestName = val;
+      displayGuestName.textContent = guestName;
+      stepName.classList.add("hidden");
+      stepCapture.classList.remove("hidden");
+      startCamera();
+    });
+
+    btnSwitchCam.addEventListener("click", () => {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    });
+
+    // Apply Disposable Film Filter on Canvas & Capture
+    btnSnap.addEventListener("click", () => {
+      if (photos.length >= 3 || !video.videoWidth) return;
+
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+
+      // Warm disposable film tone
+      ctx.filter = "contrast(1.12) saturate(1.18) sepia(0.16) brightness(1.03)";
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.filter = "none";
+
+      // Subtle warm vignette
+      const grad = ctx.createRadialGradient(w/2, h/2, w*0.25, w/2, h/2, Math.max(w, h)*0.7);
+      grad.addColorStop(0, "rgba(255, 235, 200, 0.04)");
+      grad.addColorStop(1, "rgba(25, 18, 10, 0.35)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Date stamp
+      ctx.font = `bold ${Math.round(w * 0.028)}px monospace`;
+      ctx.fillStyle = "rgba(255, 165, 60, 0.85)";
+      ctx.fillText("30.01.2027", w * 0.06, h * 0.95);
+
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        photos.push({ blob, url });
+        renderPhotos();
+      }, "image/jpeg", 0.89);
+    });
+
+    function renderPhotos() {
+      photoCounter.textContent = `Photos: ${photos.length} / 3`;
+      btnSnap.disabled = photos.length >= 3;
+      btnSnap.textContent = photos.length >= 3 ? "Maximum 3 Photos Reached" : "Take Photo";
+      photoGrid.innerHTML = "";
+      photos.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "photo-item";
+        div.innerHTML = `<img src="${p.url}" alt="Photo ${idx + 1}" /><button type="button" aria-label="Remove">&times;</button>`;
+        div.querySelector("button").addEventListener("click", () => {
+          URL.revokeObjectURL(p.url);
+          photos.splice(idx, 1);
+          renderPhotos();
+        });
+        photoGrid.appendChild(div);
+      });
+    }
+
+    // 30-Second Voice Note Recorder
+    btnRecord.addEventListener("click", async () => {
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(audioStream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          audioPreview.src = URL.createObjectURL(audioBlob);
+          audioPreview.classList.remove("hidden");
+          audioStream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+        recSeconds = 0;
+        recTimer.textContent = "00:00 / 00:30";
+        btnRecord.classList.add("hidden");
+        btnStopRecord.classList.remove("hidden");
+
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const s = String(recSeconds).padStart(2, "0");
+          recTimer.textContent = `00:${s} / 00:30`;
+          if (recSeconds >= 30) stopRecording();
+        }, 1000);
+      } catch (err) {
+        statusMsg.textContent = "Microphone access unavailable. Please allow microphone permissions.";
+      }
+    });
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      clearInterval(recInterval);
+      btnStopRecord.classList.add("hidden");
+      btnRecord.classList.remove("hidden");
+      btnRecord.textContent = "Re-record Voice Wish";
+    }
+    btnStopRecord.addEventListener("click", stopRecording);
+
+    // Zero-Dependency Store-Mode ZIP Builder
+    function buildZip(files) {
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c;
+      }
+      function crc32(buf) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const data = file.data;
+        const crc = crc32(data);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        localHeader.set(nameBytes, 30);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        localParts.push(localHeader, data);
+        centralParts.push(centralHeader);
+        offset += localHeader.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
+
+    // Submit: Package ZIP & Display in Gallery
+    btnSubmit.addEventListener("click", async () => {
+      if (photos.length === 0 && !audioBlob) {
+        statusMsg.textContent = "Please take at least 1 photo or record a voice wish first.";
+        return;
+      }
+
+      statusMsg.textContent = "Packaging memories...";
+      const safeName = guestName.replace(/[^a-z0-9_-]/gi, "_");
+      const files = [];
+
+      for (let i = 0; i < photos.length; i++) {
+        const buf = new Uint8Array(await photos[i].blob.arrayBuffer());
+        files.push({ name: `${safeName}_photo_${i + 1}.jpg`, data: buf });
+      }
+      if (audioBlob) {
+        const ext = audioBlob.type.includes("mp4") ? "m4a" : "webm";
+        const buf = new Uint8Array(await audioBlob.arrayBuffer());
+        files.push({ name: `${safeName}_voice_wish.${ext}`, data: buf });
+      }
+
+      const zipBlob = buildZip(files);
+      const zipUrl = URL.createObjectURL(zipBlob);
+      const a = document.createElement("a");
+      a.href = zipUrl;
+      a.download = `Hilman_Aisyah_${safeName}.zip`;
+      a.click();
+
+      // Add to local gallery view
+      gallerySection.classList.remove("hidden");
+      const item = document.createElement("div");
+      item.className = "gallery-item";
+      const imgsHtml = photos.map(p => `<img src="${p.url}" alt="Guest photo" />`).join("");
+      const audioHtml = audioBlob ? `<audio controls src="${audioPreview.src}"></audio>` : "";
+      item.innerHTML = `<div class="gallery-author">${guestName}</div><div class="gallery-photos">${imgsHtml}</div>${audioHtml}`;
+      galleryList.prepend(item);
+
+      statusMsg.textContent = "Saved! Your ZIP file has been downloaded.";
+    });
+  </script>
+</body>
+</html>
